@@ -345,7 +345,17 @@ local function model_size(model)
       return model[field] * 1024 ^ 3
     end
   end
-  local fields = { "size_bytes", "model_size_bytes", "memory_bytes", "estimated_memory_bytes", "model_size", "size" }
+  local fields = {
+    "actual_size",
+    "resident_estimated_size",
+    "estimated_size",
+    "size_bytes",
+    "model_size_bytes",
+    "memory_bytes",
+    "estimated_memory_bytes",
+    "model_size",
+    "size",
+  }
   for _, field in ipairs(fields) do
     local value = model[field]
     if type(value) == "number" then
@@ -362,7 +372,8 @@ local function model_size(model)
 
   local id = non_empty_string(model.id) or non_empty_string(model.model_alias) or ""
   local largest = 0
-  for parameters in id:gmatch("([%d.]+)[Bb]") do
+  -- Require a complete parameter suffix: the 'b' in '8bit' is not billions.
+  for parameters in id:gmatch("([%d.]+)[Bb]%f[%W]") do
     largest = math.max(largest, (tonumber(parameters) or 0) * 1024 ^ 3)
   end
   return largest
