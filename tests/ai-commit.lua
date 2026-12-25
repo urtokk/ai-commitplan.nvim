@@ -39,17 +39,19 @@ vim.system = function(command, _, callback)
   assert(command[#command] == "http://localhost/v1/models", "cloud provider used local size discovery")
   callback({ code = 0, stdout = '{"data":[{"id":"large"},{"id":"small"}]}' })
 end
-pending_choice = nil
-helpers.select_model(
-  { provider = "anthropic", endpoint = "http://localhost/v1", connect_timeout = 5, idle_timeout = 120 },
-  selected_model
-)
-assert(vim.wait(1000, function()
-  return pending_choice ~= nil
-end))
-assert(not selected)
-pending_choice("small")
-assert(selected == "small")
+for _, provider in ipairs({ "anthropic", "openai_compatible" }) do
+  selected, pending_choice = nil, nil
+  helpers.select_model(
+    { provider = provider, endpoint = "http://localhost/v1", connect_timeout = 5, idle_timeout = 120 },
+    selected_model
+  )
+  assert(vim.wait(1000, function()
+    return pending_choice ~= nil
+  end))
+  assert(not selected)
+  pending_choice("small")
+  assert(selected == "small")
+end
 vim.system = function(command, _, callback)
   assert(command[#command] == "http://localhost/v1/models/status")
   callback({
@@ -76,8 +78,8 @@ vim.system = function(command, opts, callback)
     response = {
       models = {
         { name = "embedding", size = 900 },
-        { name = "chat-small", size = 100 },
-        { name = "chat-large", size = 500 },
+        { name = "Qwen2.5-Coder-1.5B-8bit", size = 100 },
+        { name = "Dory-4B-bf16", size = 500 },
       },
     }
   elseif url == "http://localhost:11434/api/show" then
@@ -94,7 +96,7 @@ helpers.select_model(ollama_config, selected_model)
 assert(vim.wait(1000, function()
   return selected ~= nil
 end))
-assert(selected == "chat-large" and show_calls == 2, "Ollama did not select largest loaded completion model")
+assert(selected == "Dory-4B-bf16" and show_calls == 2, "Ollama did not select largest loaded completion model")
 vim.system = function(command, _, callback)
   local response = command[#command]:match("/api/ps$") and { models = {} }
     or { data = { { id = "installed-small" }, { id = "installed-large" } } }
@@ -205,6 +207,22 @@ assert(helpers.is_loaded({ status = "loaded" }))
 assert(helpers.is_loaded({ status = "idle" }))
 assert(not helpers.is_loaded({ status = "unloaded" }))
 assert(helpers.model_size({ id = "Example-32B-4bit" }) > helpers.model_size({ id = "Example-8B-4bit" }))
+assert(helpers.model_size({ id = "Qwen2.5-Coder-1.5B-8bit" }) == 1.5 * 1024 ^ 3)
+assert(helpers.model_size({ id = "Example-4b" }) == 4 * 1024 ^ 3)
+assert(helpers.model_size({ id = "Example-8bit" }) == 0)
+assert(helpers.model_size({ id = "Example-bf16" }) == 0)
+assert(helpers.model_size({ id = "Example-1.5B", estimated_size = 100 }) == 100)
+assert(helpers.model_size({ estimated_size = 100, resident_estimated_size = 90 }) == 90)
+assert(helpers.model_size({ estimated_size = 100, resident_estimated_size = 90, actual_size = 80 }) == 80)
+for _, reported_sizes in ipairs({ false, true }) do
+  local small = { id = "Qwen2.5-Coder-1.5B-8bit", loaded = true, model_type = "llm" }
+  local large = { id = "Nemotron-Labs-Dory2.0-4B-MLX-bf16", loaded = true, model_type = "llm" }
+  if reported_sizes then
+    small.estimated_size, small.actual_size = 1722434739, 1743340720
+    large.estimated_size, large.actual_size = 8644121313, 8310511448
+  end
+  assert(helpers.largest_loaded_model({ small, large }) == large.id, "quantization overrode model size")
+end
 assert(helpers.largest_loaded_model({
   { id = "Example-8B-4bit", status = "loaded", model_type = "llm" },
   { id = "Example-70B-4bit", status = "unloaded", model_type = "llm" },

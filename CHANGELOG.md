@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix oMLX size selection to use reported model bytes and avoid treating
+  quantization suffixes such as `8bit` as parameter counts.
 - Atomic commit planning with validated Git hunk assignments and diff preview.
 - Message editing, moving units, JSON editing and fixed-group regeneration.
 - OpenAI-compatible Chat Completions and Anthropic-compatible Messages APIs.

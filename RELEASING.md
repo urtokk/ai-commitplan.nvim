@@ -11,7 +11,7 @@ has been created. Stable releases and tagging remain separate decisions.
 - Real curl requests against a local Anthropic HTTP fixture.
 - Hook rejection, signing failure and a partially successful commit sequence.
 - Pinned CI actions, read-only permissions and disabled persisted credentials.
-- CI matrix for Neovim 0.11.0, 0.11.5, 0.12.0 and 0.12.6 on Linux and macOS.
+- CI matrix for Neovim 0.11.0, 0.11.5, 0.12.0, 0.12.6 and 0.13.0 on Linux and macOS.
   All eight jobs passed in hosted run `43730537206` after the first private push.
 - Local installation instructions, support boundaries and data-handling notes.
 - Complete local act workflow on native Linux ARM64 with Neovim 0.12.6.
