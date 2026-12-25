@@ -6,7 +6,7 @@ and regenerate messages while keeping reviewed groups fixed.
 ## Requirements
 
 Targets Neovim >= 0.11, Git, curl and a configured AI endpoint.
-The CI matrix covers 0.11.0, 0.11.5, 0.12.0 and 0.12.6 on Linux and macOS.
+The CI matrix covers 0.11.0, 0.11.5, 0.12.0, 0.12.6 and 0.13.0 on Linux and macOS.
 This is a public development preview, not a stable release. Review generated
 messages and groups before committing. Real-provider and interactive UI checks
 are still incomplete; see [release preparation](RELEASING.md).

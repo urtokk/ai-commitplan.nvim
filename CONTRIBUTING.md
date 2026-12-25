@@ -16,8 +16,9 @@ mise run ci-local
 ```
 
 The default is Neovim 0.12.6. Select another matrix version with
-`AI_COMMITPLAN_NVIM_VERSION=0.11.0 mise run ci-local`; repeat with `0.11.5`
-and `0.12.0` for the remaining versions. The tasks require act and Docker in PATH.
+`AI_COMMITPLAN_NVIM_VERSION=0.11.0 mise run ci-local`; repeat with `0.11.5`,
+`0.12.0` and `0.13.0` for the remaining versions. The tasks require act and
+Docker in PATH.
 They disable the Docker socket mount inside the runner because the tests do not
 need Docker themselves. The tasks do not start virtual machines, select Docker
 contexts or manage the container engine; Docker must already be running.
